@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GNO_VERSION: v1.8.1
+
+jobs:
+  gno-bn254-test:
+    name: Gno v1.8.1 crypto/bn254 Groth16 Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache gno v1.8.1 binary & stdlibs
+        id: cache-gno
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/gno-src
+            ~/gno-bin
+          key: gno-${{ env.GNO_VERSION }}-v1
+
+      - name: Install gno ${{ env.GNO_VERSION }} (checksum-verified) & stdlibs
+        if: steps.cache-gno.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p ~/gno-bin && cd ~/gno-bin
+          base="https://github.com/gnolang/gno/releases/download/${GNO_VERSION}"
+          curl -fsSL -o gno_linux_amd64 "$base/gno_linux_amd64"
+          curl -fsSL -o CHECKSUMS.txt "$base/CHECKSUMS.txt"
+          grep ' gno_linux_amd64$' CHECKSUMS.txt | sha256sum -c -
+          chmod +x gno_linux_amd64
+          git clone --quiet --depth 1 --branch "$GNO_VERSION" \
+            --filter=blob:none --sparse https://github.com/gnolang/gno.git ~/gno-src
+          cd ~/gno-src && git sparse-checkout set gnovm/stdlibs gnovm/tests/stdlibs examples
+
+      - name: Configure gno PATH & GNOROOT
+        run: |
+          echo "GNOROOT=$HOME/gno-src" >> "$GITHUB_ENV"
+          sudo ln -sf "$HOME/gno-bin/gno_linux_amd64" /usr/local/bin/gno
+          gno version || true
+
+      - name: Download on-chain std packages (with RPC failover)
+        run: |
+          set -euo pipefail
+          for rpc in "https://rpc.gno.land:443" "https://gno.rpc.testnet.cumulo.me:443" "https://gnoland-testnet-rpc.itrocket.net:443"; do
+            if gno mod download -remote-overrides "gno.land=${rpc}"; then
+              echo "Downloaded dependencies via ${rpc}"
+              exit 0
+            fi
+          done
+          exit 1
+
+      - name: Run Groth16 BN254 Verifier & Veil Realm Tests
+        run: |
+          gno test -v ./gno/p/groth16
+          gno test -v ./gno/r/veil
+
+  go-tools-test:
+    name: Go veil-codegen & MCP Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25"
+          cache: false
+      - run: go test -v ./...
+      - run: go build ./cmd/veil-codegen ./cmd/veil-mcp
+
+  web-build:
+    name: Web WASM Prover Typecheck & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install
+      - run: npm run build

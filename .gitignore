@@ -1,0 +1,17 @@
+node_modules/
+web/dist/
+circuits/node_modules/
+circuits/build/*.ptau
+circuits/build/*.zkey
+circuits/build/*.r1cs
+circuits/build/*.sym
+circuits/build/anonymous_vote_js/
+web/node_modules/
+scripts/verify-*.mjs
+secrets/
+tools/bin/
+*.log
+*.key
+*.mnemonic
+*.tsbuildinfo
+.DS_Store

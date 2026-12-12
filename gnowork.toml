@@ -1,0 +1,5 @@
+[gnowork]
+use = [
+  "./gno/p/groth16",
+  "./gno/r/veil",
+]
