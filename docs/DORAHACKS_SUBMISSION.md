@@ -19,6 +19,7 @@ First native Groth16 ZK-SNARK Verifier SDK (`crypto/bn254`), `snarkjs -> Gno` ve
 ```markdown
 ### Live Links & Deployments (Deployer: `g17jy52z95k4d7y4c25n9els05nfw40layx8ymjr`)
 - **Live Web App (Real Browser WASM Groth16 Prover + snarkjs→Gno Codegen):** https://rizkyrakhman23.github.io/Veil/
+- **1080p Narrated Walkthrough Video (1m 58s — Real WASM Proving + Adversarial Lab + GnoVM `crypto/bn254`):** https://github.com/rizkyrakhman23/Veil/blob/main/docs/veil-demo-1080p.mp4
 - **GitHub Repository (CI Passing — Gno v1.8.1 crypto/bn254 + Go + Web):** https://github.com/rizkyrakhman23/Veil
 - **Measured GnoVM crypto/bn254 Benchmarks:** https://github.com/rizkyrakhman23/Veil/blob/main/docs/BENCHMARKS.md
 - **Mainnet (`gnoland-1`):** _(Pending Batch 2 GPAS/screening GNOT to `g17jy52z95k4d7y4c25n9els05nfw40layx8ymjr` — will deploy with the exact same key and update link here before Dec 18 01:00 UTC)_

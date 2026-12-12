@@ -10,6 +10,7 @@
 > Built for the **Gnome Tavern Hackathon** (Gno.land × DoraHacks). Veil is an independent community project and is not affiliated with or endorsed by Gno.land.
 
 - **Live Web App (Real In-Browser WASM Groth16 Prover + `snarkjs -> Gno` Codegen):** [https://rizkyrakhman23.github.io/Veil/](https://rizkyrakhman23.github.io/Veil/)
+- **1080p Narrated Walkthrough Video (Real Live Browser WASM + `gno test` `crypto/bn254`, 1m 58s):** [`docs/veil-demo-1080p.mp4`](docs/veil-demo-1080p.mp4)
 - **Measured GnoVM `crypto/bn254` Gas & Proof Benchmarks:** [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)
 - **Live Onyx Testnet Receipts:** [`docs/DEPLOY_ONYX.md`](docs/DEPLOY_ONYX.md)
 
