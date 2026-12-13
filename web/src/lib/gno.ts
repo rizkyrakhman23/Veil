@@ -88,6 +88,17 @@ export async function queryRealmEval(net: NetworkConfig, expr: string): Promise<
   return s !== -1 && e > s ? JSON.parse(raw.slice(s, e + 1)) : raw;
 }
 
+export async function queryRealmRender(net: NetworkConfig, renderPath = ''): Promise<string> {
+  const payload = `${net.veilPkg}:${renderPath}`;
+  const res = await fetchFailover(net, `/abci_query?path=%22vm/qrender%22&data=${toHex(payload)}`);
+  const body = await res.json();
+  const resp = body?.result?.response;
+  if (!resp || resp.Error || !resp.Data || resp.Log?.includes('not found') || resp.Log?.includes('not available')) {
+    throw new Error(resp?.Log || 'Realm render unavailable until GPAS activation');
+  }
+  return atob(resp.Data);
+}
+
 export function buildGnokeyVoteCmd(
   net: NetworkConfig,
   proposalId: string,

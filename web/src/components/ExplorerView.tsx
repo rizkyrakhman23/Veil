@@ -1,15 +1,24 @@
 import React, { useEffect, useState } from 'react';
-import { RefreshCw, ExternalLink, Activity, Cpu } from 'lucide-react';
-import { NetworkConfig, fetchBlockHeight, queryRealmEval } from '../lib/gno';
+import { RefreshCw, ExternalLink, Activity, Cpu, Radio } from 'lucide-react';
+import { NetworkConfig, fetchBlockHeight, queryRealmEval, queryRealmRender } from '../lib/gno';
 
 interface ExplorerViewProps {
   net: NetworkConfig;
+}
+
+interface ParsedStats {
+  proposals?: number;
+  totalVotes?: number;
+  customVerifiers?: number;
+  customAttestations?: number;
 }
 
 export const ExplorerView: React.FC<ExplorerViewProps> = ({ net }) => {
   const [height, setHeight] = useState('—');
   const [rpcUsed, setRpcUsed] = useState(net.rpcUrl);
   const [statsRaw, setStatsRaw] = useState<string | null>(null);
+  const [statsObj, setStatsObj] = useState<ParsedStats | null>(null);
+  const [renderOut, setRenderOut] = useState<string | null>(null);
   const [evalErr, setEvalErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -20,11 +29,22 @@ export const ExplorerView: React.FC<ExplorerViewProps> = ({ net }) => {
       const h = await fetchBlockHeight(net);
       setHeight(h.height);
       setRpcUsed(h.rpc);
-      const st = await queryRealmEval(net, 'StatsJSON()');
+      const [st, rnd] = await Promise.all([
+        queryRealmEval(net, 'StatsJSON()'),
+        queryRealmRender(net, '').catch(() => null),
+      ]);
       setStatsRaw(st);
+      setRenderOut(rnd);
+      try {
+        setStatsObj(JSON.parse(st) as ParsedStats);
+      } catch {
+        setStatsObj(null);
+      }
     } catch (e) {
       setEvalErr((e as Error).message);
       setStatsRaw(null);
+      setStatsObj(null);
+      setRenderOut(null);
     } finally {
       setLoading(false);
     }
@@ -69,11 +89,47 @@ export const ExplorerView: React.FC<ExplorerViewProps> = ({ net }) => {
       </div>
 
       {statsRaw && (
-        <div className="veil-panel rounded-2xl p-5 space-y-2">
-          <div className="text-xs font-mono text-emerald-300">LIVE ON-CHAIN StatsJSON()</div>
-          <pre className="rounded-xl border border-slate-800 bg-slate-950 p-3 font-mono text-xs text-slate-200">
+        <div className="veil-panel rounded-2xl p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-mono text-emerald-300 font-semibold">
+              <Radio className="h-3.5 w-3.5" />
+              LIVE ON-CHAIN REALM STATE ({net.chainId} · vm/qeval + vm/qrender)
+            </div>
+            <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] text-emerald-200">
+              Active On-Chain
+            </span>
+          </div>
+          {statsObj && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
+              <div className="rounded-xl border border-slate-800 bg-slate-950/90 p-3">
+                <div className="text-slate-400">Proposals</div>
+                <div className="text-lg font-bold text-white mt-0.5">{statsObj.proposals ?? 0}</div>
+              </div>
+              <div className="rounded-xl border border-slate-800 bg-slate-950/90 p-3">
+                <div className="text-slate-400">Verified ZK Votes</div>
+                <div className="text-lg font-bold text-emerald-300 mt-0.5">{statsObj.totalVotes ?? 0}</div>
+              </div>
+              <div className="rounded-xl border border-slate-800 bg-slate-950/90 p-3">
+                <div className="text-slate-400">Custom Verifiers</div>
+                <div className="text-lg font-bold text-sky-300 mt-0.5">{statsObj.customVerifiers ?? 0}</div>
+              </div>
+              <div className="rounded-xl border border-slate-800 bg-slate-950/90 p-3">
+                <div className="text-slate-400">Proof Attestations</div>
+                <div className="text-lg font-bold text-white mt-0.5">{statsObj.customAttestations ?? 0}</div>
+              </div>
+            </div>
+          )}
+          <pre className="rounded-xl border border-slate-800 bg-slate-950 p-3 font-mono text-xs text-slate-200 overflow-x-auto">
             {statsRaw}
           </pre>
+          {renderOut && (
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-mono text-slate-400">vm/qrender(&quot;&quot;) live output:</div>
+              <pre className="rounded-xl border border-slate-800 bg-slate-950 p-3 font-mono text-[11px] text-emerald-200/90 max-h-60 overflow-auto whitespace-pre-wrap">
+                {renderOut}
+              </pre>
+            </div>
+          )}
         </div>
       )}
 
