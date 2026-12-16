@@ -30,6 +30,7 @@
 |---|---|---:|---:|---|
 | **Layer 1 — Pure Groth16 BN254 Verifier** | [`gno.land/p/g17jy52z95k4d7y4c25n9els05nfw40layx8ymjr/veil/groth16`](https://onyx.testnets.gno.land/p/g17jy52z95k4d7y4c25n9els05nfw40layx8ymjr/veil/groth16) | **`1,810,509`** | **`23,067,122`** | `dqxELNudlFmLzlcwCDcJDFnFOKotJ7RsYKKnSB9PCJQ=` |
 | **Layer 2 — Anonymous GovDAO & Verifier Registry** | [`gno.land/r/g17jy52z95k4d7y4c25n9els05nfw40layx8ymjr/veil/v1`](https://onyx.testnets.gno.land/r/g17jy52z95k4d7y4c25n9els05nfw40layx8ymjr/veil/v1) | **`1,810,511`** | **`40,284,834`** | `7QF7hSzFbM4Xn3kYm9epJEBAxxtGkf0UAZ2cOBP96g4=` |
+| **Live On-Chain ZK Election (`GP-42` + 3 Real BN254 Votes + Custom Verifier)** | [`veil/v1:p/1` (Live On-Chain SVG Tally)](https://onyx.testnets.gno.land/r/g17jy52z95k4d7y4c25n9els05nfw40layx8ymjr/veil/v1:p/1) | **`1,891,192–1,891,201`** | **`27.0M–28.1M` / vote** | [`6 verified TXs in DEPLOY_ONYX.md`](docs/DEPLOY_ONYX.md) |
 
 *Mainnet (`gnoland-1`) deploys from the exact same canonical deployer (`g17jy52z95k4d7y4c25n9els05nfw40layx8ymjr`) via `scripts/deploy.ps1 -Network mainnet`.*
 

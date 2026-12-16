@@ -7,10 +7,11 @@ interface ExplorerViewProps {
 }
 
 interface ParsedStats {
-  proposals?: number;
-  totalVotes?: number;
-  customVerifiers?: number;
-  customAttestations?: number;
+  totalProposals?: number;
+  totalVotesVerified?: number;
+  totalVerifiers?: number;
+  totalCustomVerified?: number;
+  chainTimeUnix?: number;
 }
 
 export const ExplorerView: React.FC<ExplorerViewProps> = ({ net }) => {
@@ -103,19 +104,19 @@ export const ExplorerView: React.FC<ExplorerViewProps> = ({ net }) => {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
               <div className="rounded-xl border border-slate-800 bg-slate-950/90 p-3">
                 <div className="text-slate-400">Proposals</div>
-                <div className="text-lg font-bold text-white mt-0.5">{statsObj.proposals ?? 0}</div>
+                <div className="text-lg font-bold text-white mt-0.5">{statsObj.totalProposals ?? 0}</div>
               </div>
               <div className="rounded-xl border border-slate-800 bg-slate-950/90 p-3">
                 <div className="text-slate-400">Verified ZK Votes</div>
-                <div className="text-lg font-bold text-emerald-300 mt-0.5">{statsObj.totalVotes ?? 0}</div>
+                <div className="text-lg font-bold text-emerald-300 mt-0.5">{statsObj.totalVotesVerified ?? 0}</div>
               </div>
               <div className="rounded-xl border border-slate-800 bg-slate-950/90 p-3">
                 <div className="text-slate-400">Custom Verifiers</div>
-                <div className="text-lg font-bold text-sky-300 mt-0.5">{statsObj.customVerifiers ?? 0}</div>
+                <div className="text-lg font-bold text-sky-300 mt-0.5">{statsObj.totalVerifiers ?? 0}</div>
               </div>
               <div className="rounded-xl border border-slate-800 bg-slate-950/90 p-3">
                 <div className="text-slate-400">Proof Attestations</div>
-                <div className="text-lg font-bold text-white mt-0.5">{statsObj.customAttestations ?? 0}</div>
+                <div className="text-lg font-bold text-white mt-0.5">{statsObj.totalCustomVerified ?? 0}</div>
               </div>
             </div>
           )}
